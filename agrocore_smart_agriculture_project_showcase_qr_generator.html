@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroCore — Solar-Powered Multi-Zone Smart Agriculture & Automated Irrigation System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- QRCode.js Client-Side Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0b1116',
+              900: '#111921',
+              800: '#18232e',
+              700: '#223140',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle engineering dot/grid backdrop */
+    .blueprint-grid {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.055) 1px, transparent 1px);
+    }
+
+    /* Interactive SVG Node styling */
+    .schematic-node {
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+    .schematic-node:hover {
+      filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.45));
+    }
+    .schematic-node.active-node rect.node-frame {
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
+    }
+
+    /* Print formatting for exhibition posters */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-surface {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-slate-200 font-sans antialiased selection:bg-emerald-500 selection:text-obsidian-950">
+
+  <!-- ====================================================================== -->
+  <!-- 1. TOP NAVIGATION BAR (Exact 6 Links, No Solar Architecture Link)      -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-obsidian-950/90 border-b border-slate-800/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#overview" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500/25 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.97 0-9-4.03-9-9 0-4.97 9-11 9-11s9 6.03 9 11c0 4.97-4.03 9-9 9z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21V9m0 5l-3-3m3 5l3-3"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-white">Agro<span class="text-emerald-400">Core</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">v1.0 Hardware</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#overview" class="hover:text-emerald-400 transition-colors">Overview</a>
+        <a href="#features" class="hover:text-emerald-400 transition-colors">Features</a>
+        <a href="#circuit" class="hover:text-emerald-400 transition-colors">Circuit Diagram</a>
+        <a href="#pinout" class="hover:text-emerald-400 transition-colors">Pinout</a>
+        <a href="#future" class="hover:text-amber-400 transition-colors">Future Aspects</a>
+        <a href="#qr" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian-950 font-semibold hover:bg-emerald-400 transition-colors shadow-sm">QR Share</a>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobileMenuBtn" class="md:hidden p-2.5 rounded-xl text-slate-300 hover:bg-obsidian-800 border border-slate-800" aria-label="Toggle navigation menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-obsidian-900 border-b border-slate-800 px-4 py-3 space-y-1.5 text-sm font-medium">
+      <a href="#overview" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-slate-200 hover:bg-obsidian-800 hover:text-emerald-400">Overview</a>
+      <a href="#features" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-slate-200 hover:bg-obsidian-800 hover:text-emerald-400">Features</a>
+      <a href="#circuit" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-slate-200 hover:bg-obsidian-800 hover:text-emerald-400">Circuit Diagram</a>
+      <a href="#pinout" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-slate-200 hover:bg-obsidian-800 hover:text-emerald-400">Pinout</a>
+      <a href="#future" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-amber-300 hover:bg-obsidian-800">Future Aspects</a>
+      <a href="#qr" class="mobile-nav-link block px-3 py-2.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">QR Share</a>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- 2. HERO / OVERVIEW SECTION (#overview)                                 -->
+  <!-- ====================================================================== -->
+  <section id="overview" class="relative overflow-hidden blueprint-grid border-b border-slate-800/80">
+    <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/20 via-transparent to-obsidian-950 pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+        <!-- Hero Left Column -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            OFF-GRID SMART AGRICULTURE &amp; EMBEDDED CONTROL
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+            AgroCore: Smart Multi-Zone <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Automated Irrigation</span> System
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
+            A standalone, deterministic multi-zone soil moisture and microclimate irrigation platform built around an ESP32 microcontroller. Featuring centralized breadboard sensor power distribution, local raindrop and light interlocks, a single 16&times;2 I2C LCD telemetry readout, a 3W series-wired solar charging stage, and a fully isolated external-battery water pump rail.
+          </p>
+
+          <!-- Key Stat Cards (4 Required Metrics) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2">
+            <div class="bg-obsidian-900/90 border border-slate-800 hover:border-emerald-500/40 transition-colors rounded-2xl p-4 print-surface">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Multi-Zone Array</div>
+              <div class="text-xl font-bold text-white mt-1">3 Crop Zones</div>
+              <div class="text-xs text-slate-400 mt-1">Independent Soil + Microclimate sensing</div>
+            </div>
+
+            <div class="bg-obsidian-900/90 border border-slate-800 hover:border-cyan-500/40 transition-colors rounded-2xl p-4 print-surface">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Field Telemetry</div>
+              <div class="text-xl font-bold text-white mt-1">1&times; 16&times;2 I2C LCD</div>
+              <div class="text-xs text-slate-400 mt-1">Single display at 0x27 cycling all telemetry</div>
+            </div>
+
+            <div class="bg-obsidian-900/90 border border-slate-800 hover:border-emerald-500/40 transition-colors rounded-2xl p-4 print-surface">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Solar Charging</div>
+              <div class="text-xl font-bold text-white mt-1">3W Solar Output</div>
+              <div class="text-xs text-slate-400 mt-1">3V panels wired in series for charging</div>
+            </div>
+
+            <div class="bg-obsidian-900/90 border border-amber-500/30 hover:border-amber-400/60 transition-colors rounded-2xl p-4 print-surface">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Actuator Safety</div>
+              <div class="text-xl font-bold text-white mt-1">Isolated Pump Rail</div>
+              <div class="text-xs text-slate-400 mt-1">Dedicated External Battery for R385 pump</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 no-print">
+            <a href="#circuit" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-semibold text-sm transition-all shadow-lg shadow-emerald-950/40">
+              Inspect Circuit Diagram
+            </a>
+            <a href="#future" class="px-5 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-amber-300 border border-amber-500/30 font-medium text-sm transition-all">
+              View Future Aspects
+            </a>
+            <button onclick="window.print()" class="px-4 py-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-slate-300 border border-slate-700 font-medium text-sm transition-all inline-flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z"/>
+              </svg>
+              Print Summary
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Right Column: Quick Architecture Snapshot -->
+        <div class="lg:col-span-4">
+          <div class="bg-obsidian-900/95 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4 print-surface">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">System Specification</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-mono">ACTIVE BUILD</span>
+            </div>
+            <ul class="space-y-3 text-sm">
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Core Controller</span>
+                <span class="font-mono text-white text-right">ESP32 (ADC1 Safe)</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Sensor Power Bus</span>
+                <span class="font-mono text-emerald-400 text-right">Breadboard VCC/GND</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Water Pump Power</span>
+                <span class="font-mono text-amber-400 text-right">External Battery</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Pump Relay Logic</span>
+                <span class="font-mono text-cyan-400 text-right">GPIO 14 (Active-LOW)</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Local Display</span>
+                <span class="font-mono text-white text-right">1&times; 16&times;2 LCD (0x27)</span>
+              </li>
+              <li class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Irrigation Cycle</span>
+                <span class="font-mono text-white text-right">8s Burst / 45s Wait</span>
+              </li>
+            </ul>
+            <div class="pt-2">
+              <a href="#qr" class="w-full py-2.5 px-4 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors no-print">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v3h-3v-3zm4-3h3v3h-3v-3zm0 4h3v3h-3v-3z"/>
+                </svg>
+                Jump to Poster QR Generator
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- 3. ACTIVE HARDWARE FEATURES SECTION (#features)                        -->
+  <!-- ====================================================================== -->
+  <section id="features" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">01 // Active Implementation</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Active Hardware Features</h2>
+      </div>
+      <p class="text-sm text-slate-400 max-w-xl">
+        Engineered for reliable, offline-first field operation with hardware-level electrical isolation between logic sensors and high-current water pumping.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Card 1: 3-Zone Soil Moisture -->
+      <div class="bg-obsidian-900/90 border border-slate-800 hover:border-emerald-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ADC1 GPIOs 34, 35, 39</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">3-Zone Capacitive Soil Moisture Array</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Three corrosion-resistant <strong class="text-white">SEN0123</strong> capacitive soil sensors continuously sample root-zone hydration across Zones 1, 2, and 3 on Wi-Fi-safe ADC1 channels using 12-sample averaging.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Dry: 3150</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Wet: 1320</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Trigger &lt; 35%</span>
+        </div>
+      </div>
+
+      <!-- Card 2: 3-Zone DHT11 -->
+      <div class="bg-obsidian-900/90 border border-slate-800 hover:border-cyan-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">GPIOs 25, 26, 27</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">3-Zone DHT11 Microclimate Array</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Three digital <strong class="text-white">DHT11</strong> modules measure ambient air temperature (&deg;C) and relative humidity (% RH) across all three crop zones with built-in frame-validation logic (<code class="text-cyan-300">dhtValid</code>) to discard noisy reads.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Poll: 2500 ms</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Power: Breadboard Rail</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Local Raindrop & LDR -->
+      <div class="bg-obsidian-900/90 border border-slate-800 hover:border-cyan-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 16.2A4.5 4.5 0 0017.5 8h-1.8A7 7 0 104 14.9M16 14v6m-4-4v6m-4-6v6"/>
+              </svg>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20">GPIOs 32 &amp; 33</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Local Raindrop &amp; LDR Light Sensing</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            An analog raindrop detection plate (<strong class="text-white">GPIO 32</strong>) triggers immediate local rain lockout when surface wetness reaches <strong class="text-white">&ge;30%</strong>. An optical LDR module (<strong class="text-white">GPIO 33</strong>) classifies day/night conditions at <strong class="text-white">&le;25%</strong> light.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Rain &ge; 30% Lockout</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Dark &le; 25%</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Relay-Switched Pump w/ External Battery -->
+      <div class="bg-obsidian-900/90 border border-amber-500/30 hover:border-amber-400/60 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">GPIO 14 Active-LOW</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Relay-Switched Water Pump &amp; External Battery</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            An optocoupler-isolated <strong class="text-white">SRD-05VDC-SL-C</strong> 5V relay switches an <strong class="text-white">R385</strong> submersible pump powered by a dedicated <strong class="text-amber-300">External Battery</strong>. This prevents motor startup current spikes and inductive noise from resetting the ESP32.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Burst: 8s ON</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Cooldown: 45s</span>
+        </div>
+      </div>
+
+      <!-- Card 5: Single 16x2 I2C LCD -->
+      <div class="bg-obsidian-900/90 border border-slate-800 hover:border-emerald-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="2" ry="2"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 10h12M6 14h8"/>
+              </svg>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">I2C Addr 0x27</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Single 16&times;2 I2C LCD Telemetry</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            A single 16&times;2 character LCD on the I2C bus (<strong class="text-white">SDA=GPIO 21, SCL=GPIO 22</strong>) automatically cycles every <strong class="text-white">3.5 seconds</strong> through Zone 1–3 moisture, temperature/humidity, rain/light status, and battery voltage pages.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">1&times; Display Only</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Cycle: 3500 ms</span>
+        </div>
+      </div>
+
+      <!-- Card 6: Breadboard Power Distribution & 3W Solar Spec -->
+      <div class="bg-obsidian-900/90 border border-slate-800 hover:border-emerald-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16M7 4v16M17 4v16"/>
+              </svg>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">3W Series Solar</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Breadboard Power Bus &amp; 3W Solar Spec</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            A central <strong class="text-white">Breadboard Power Distribution Rail</strong> supplies regulated VCC and common GND to every sensor module and the I2C LCD. Off-grid charging uses <strong class="text-white">3V solar panels wired in series (3W total)</strong> feeding a TP4056 + 18650 + MT3608 5V boost stage.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">TP4056 + MT3608</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian-800">Cutoff: 6.70V</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- 4. INTERACTIVE CIRCUIT DIAGRAM SECTION (#circuit)                      -->
+  <!--    - NO Solar Panels in diagram                                        -->
+  <!--    - Includes Breadboard Power Bus feeding EVERY sensor + LCD + Relay  -->
+  <!--    - Includes Relay + External Pump Battery + R385 Water Pump          -->
+  <!-- ====================================================================== -->
+  <section id="circuit" class="py-16 bg-obsidian-900/50 border-y border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">02 // Interactive Hardware Topology</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Complete Circuit Diagram</h2>
+        </div>
+
+        <!-- Wire Color Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-xs font-mono bg-obsidian-950 px-4 py-2.5 rounded-xl border border-slate-800">
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-red-500 inline-block"></span><span class="text-slate-300">VCC Rail</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-slate-400 inline-block"></span><span class="text-slate-300">GND Rail</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-emerald-400 inline-block"></span><span class="text-slate-300">Sensor Signal</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-sky-400 inline-block"></span><span class="text-slate-300">I2C / Digital</span></span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-amber-500 inline-block"></span><span class="text-amber-300">Ext. Pump Power</span></span>
+        </div>
+      </div>
+
+      <!-- Schematic Container -->
+      <div class="bg-obsidian-950 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl overflow-x-auto print-surface">
+        <div class="min-w-[980px]">
+          <svg id="circuitSvg" viewBox="0 0 1140 680" class="w-full h-auto font-mono select-none" role="img" aria-label="AgroCore Interactive Circuit Diagram">
+            <defs>
+              <pattern id="svgGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.06)" stroke-width="1"/>
+              </pattern>
+              <marker id="arrRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#ef4444"/>
+              </marker>
+              <marker id="arrGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#10b981"/>
+              </marker>
+              <marker id="arrCyan" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#38bdf8"/>
+              </marker>
+              <marker id="arrAmber" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#f59e0b"/>
+              </marker>
+            </defs>
+
+            <!-- Grid Background -->
+            <rect width="1140" height="680" fill="url(#svgGrid)" rx="12"/>
+
+            <!-- Schematic Header -->
+            <text x="24" y="30" fill="#10b981" font-size="13" font-weight="bold">AGROCORE WIRING SCHEMATIC — BREADBOARD SENSOR BUS &amp; ISOLATED EXTERNAL-BATTERY PUMP</text>
+            <text x="24" y="48" fill="#64748b" font-size="11">Click any hardware block to inspect pinouts, power rails, and calibration rules</text>
+
+            <!-- ============================================================ -->
+            <!-- POWER & BREADBOARD DISTRIBUTION WIRES (RED = VCC, SLATE = GND) -->
+            <!-- ============================================================ -->
+            <!-- Logic Power Rail -> Breadboard Power Bus (Red +5V & Slate GND) -->
+            <path d="M 250 112 L 320 112" stroke="#ef4444" stroke-width="3" fill="none" marker-end="url(#arrRed)"/>
+            <path d="M 250 132 L 320 132" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,3" fill="none"/>
+            <text x="256" y="104" fill="#f87171" font-size="9">+5V / GND</text>
+
+            <!-- Logic Power Rail -> ESP32 VIN/GND + GPIO 36 VSense -->
+            <path d="M 140 162 L 140 202 L 455 202" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#arrRed)"/>
+            <path d="M 122 162 L 122 214 L 455 214" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,3" fill="none"/>
+            <path d="M 158 162 L 158 190 L 455 190" stroke="#10b981" stroke-width="1.8" fill="none" marker-end="url(#arrGreen)"/>
+            <text x="166" y="184" fill="#34d399" font-size="9">VSense (100k/47k) &rarr; GPIO 36</text>
+
+            <!-- Breadboard Main Vertical Distribution Trunk (Left Side for Sensors) -->
+            <!-- Red VCC Bus Drop from Breadboard -->
+            <path d="M 355 152 L 355 595" stroke="#ef4444" stroke-width="2.2" fill="none"/>
+            <!-- Slate GND Bus Drop from Breadboard -->
+            <path d="M 370 152 L 370 595" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3" fill="none"/>
+
+            <!-- Tap 1: Breadboard -> 3x Soil Moisture Sensors -->
+            <path d="M 355 295 L 250 295" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#arrRed)"/>
+            <path d="M 370 309 L 250 309" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+            <circle cx="355" cy="295" r="3.5" fill="#ef4444"/>
+            <circle cx="370" cy="309" r="3.5" fill="#94a3b8"/>
+
+            <!-- Tap 2: Breadboard -> Raindrop & LDR Sensors -->
+            <path d="M 355 445 L 250 445" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#arrRed)"/>
+            <path d="M 370 459 L 250 459" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+            <circle cx="355" cy="445" r="3.5" fill="#ef4444"/>
+            <circle cx="370" cy="459" r="3.5" fill="#94a3b8"/>
+
+            <!-- Tap 3: Breadboard -> 3x DHT11 Climate Sensors -->
+            <path d="M 355 581 L 250 581" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#arrRed)"/>
+            <path d="M 370 595 L 250 595" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+            <circle cx="355" cy="581" r="3.5" fill="#ef4444"/>
+            <circle cx="370" cy="595" r="3.5" fill="#94a3b8"/>
+
+            <!-- Breadboard Right Trunk -> Single I2C LCD & Relay Coil VCC/GND -->
+            <path d="M 760 112 L 800 112 L 800 398" stroke="#ef4444" stroke-width="2.2" fill="none"/>
+            <path d="M 760 132 L 785 132 L 785 412" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3" fill="none"/>
+
+            <!-- Tap 4: Breadboard -> Single 16x2 I2C LCD Power -->
+            <path d="M 800 218 L 845 218" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#arrRed)"/>
+            <path d="M 785 232 L 845 232" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+            <circle cx="800" cy="218" r="3.5" fill="#ef4444"/>
+            <circle cx="785" cy="232" r="3.5" fill="#94a3b8"/>
+
+            <!-- Tap 5: Breadboard -> 5V Relay Module Coil Power -->
+            <path d="M 800 398 L 845 398" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#arrRed)"/>
+            <path d="M 785 412 L 845 412" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" fill="none"/>
+            <circle cx="800" cy="398" r="3.5" fill="#ef4444"/>
+            <circle cx="785" cy="412" r="3.5" fill="#94a3b8"/>
+
+            <!-- ============================================================ -->
+            <!-- SIGNAL & DATA WIRES (GREEN = ANALOG, CYAN = DIGITAL / I2C)   -->
+            <!-- ============================================================ -->
+            <!-- 3x Soil Moisture Signal -> ESP32 -->
+            <path d="M 250 272 L 455 272" stroke="#10b981" stroke-width="2.2" fill="none" marker-end="url(#arrGreen)"/>
+            <text x="256" y="264" fill="#34d399" font-size="9.5">ADC1: GPIO 34, 35, 39</text>
+
+            <!-- Raindrop & LDR Signal -> ESP32 -->
+            <path d="M 250 422 L 455 422" stroke="#10b981" stroke-width="2.2" fill="none" marker-end="url(#arrGreen)"/>
+            <text x="256" y="414" fill="#34d399" font-size="9.5">GPIO 32 (Rain), GPIO 33 (LDR)</text>
+
+            <!-- 3x DHT11 Data -> ESP32 -->
+            <path d="M 250 558 L 415 558 L 415 478 L 455 478" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#arrCyan)"/>
+            <text x="256" y="550" fill="#7dd3fc" font-size="9.5">Digital: GPIO 25, 26, 27</text>
+
+            <!-- ESP32 -> Single 16x2 I2C LCD (SDA 21, SCL 22) -->
+            <path d="M 675 266 L 845 266" stroke="#38bdf8" stroke-width="2.4" fill="none" marker-end="url(#arrCyan)"/>
+            <text x="684" y="257" fill="#7dd3fc" font-size="9.5">I2C: SDA 21, SCL 22</text>
+
+            <!-- ESP32 -> 5V Relay Module IN (GPIO 14 Active-LOW) -->
+            <path d="M 675 378 L 845 378" stroke="#38bdf8" stroke-width="2.4" fill="none" marker-end="url(#arrCyan)"/>
+            <text x="684" y="369" fill="#7dd3fc" font-size="9.5">IN: GPIO 14 (Active-LOW)</text>
+
+            <!-- ============================================================ -->
+            <!-- ISOLATED EXTERNAL PUMP POWER LOOP (AMBER/ORANGE)             -->
+            <!-- ============================================================ -->
+            <!-- Highlight Box for Isolated Pump Subsystem -->
+            <rect x="828" y="330" width="292" height="328" rx="14" fill="rgba(245, 158, 11, 0.05)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <text x="842" y="348" fill="#fbbf24" font-size="10" font-weight="bold">ISOLATED WATER PUMP SYSTEM</text>
+
+            <!-- External Battery (+) -> Relay COM -->
+            <path d="M 920 562 L 920 456" stroke="#f59e0b" stroke-width="3" fill="none" marker-end="url(#arrAmber)"/>
+            <text x="842" y="514" fill="#fbbf24" font-size="9.5">Ext. Batt (+)</text>
+            <text x="842" y="527" fill="#fbbf24" font-size="9.5">&rarr; Relay COM</text>
+
+            <!-- Relay NO -> R385 Pump (+) -->
+            <path d="M 1035 456 L 1035 486" stroke="#f59e0b" stroke-width="3" fill="none" marker-end="url(#arrAmber)"/>
+            <text x="1043" y="476" fill="#fbbf24" font-size="9.5">NO &rarr; (+)</text>
+
+            <!-- R385 Pump (-) -> External Battery (-) -->
+            <path d="M 1035 546 L 1035 562" stroke="#cbd5e1" stroke-width="2.5" fill="none"/>
+            <text x="1043" y="558" fill="#cbd5e1" font-size="9.5">(-)</text>
+
+            <!-- ============================================================ -->
+            <!-- HARDWARE BLOCKS (CLICKABLE INTERACTIVE NODES)                -->
+            <!-- ============================================================ -->
+
+            <!-- NODE 1: Logic Power Rail (No Solar Panels Shown) -->
+            <g class="schematic-node" data-node="power" onclick="selectNode('power')">
+              <rect class="node-frame" x="24" y="72" width="226" height="90" rx="10" fill="#111921" stroke="#ef4444" stroke-width="2"/>
+              <text x="38" y="95" fill="#f87171" font-size="12" font-weight="bold">LOGIC POWER RAIL</text>
+              <text x="38" y="114" fill="#e2e8f0" font-size="10.5">18650 Battery + TP4056</text>
+              <text x="38" y="130" fill="#94a3b8" font-size="10">MT3608 5.0V Boost Stage</text>
+              <text x="38" y="146" fill="#34d399" font-size="9.5">Divider VSense &rarr; GPIO 36</text>
+            </g>
+
+            <!-- NODE 2: Breadboard Power Distribution Bus -->
+            <g class="schematic-node" data-node="breadboard" onclick="selectNode('breadboard')">
+              <rect class="node-frame" x="320" y="72" width="440" height="80" rx="10" fill="#18232e" stroke="#ef4444" stroke-width="2"/>
+              <text x="336" y="94" fill="#ffffff" font-size="12" font-weight="bold">BREADBOARD POWER DISTRIBUTION BUS</text>
+              <!-- Red +VCC Rail Strip -->
+              <line x1="336" y1="112" x2="744" y2="112" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+              <text x="336" y="107" fill="#fca5a5" font-size="9">+VCC RAIL (Feeds All Sensors, LCD &amp; Relay Coil)</text>
+              <!-- Slate/Black -GND Rail Strip -->
+              <line x1="336" y1="132" x2="744" y2="132" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+              <text x="336" y="146" fill="#cbd5e1" font-size="9">-GND COMMON RAIL (Star Ground Reference)</text>
+              <!-- Tie-point holes visual detail -->
+              <g fill="#0b1116">
+                <circle cx="420" cy="112" r="1.5"/><circle cx="440" cy="112" r="1.5"/><circle cx="460" cy="112" r="1.5"/>
+                <circle cx="520" cy="112" r="1.5"/><circle cx="540" cy="112" r="1.5"/><circle cx="560" cy="112" r="1.5"/>
+                <circle cx="620" cy="112" r="1.5"/><circle cx="640" cy="112" r="1.5"/><circle cx="660" cy="112" r="1.5"/>
+                <circle cx="420" cy="132" r="1.5"/><circle cx="440" cy="132" r="1.5"/><circle cx="460" cy="132" r="1.5"/>
+                <circle cx="520" cy="132" r="1.5"/><circle cx="540" cy="132" r="1.5"/><circle cx="560" cy="132" r="1.5"/>
+                <circle cx="620" cy="132" r="1.5"/><circle cx="640" cy="132" r="1.5"/><circle cx="660" cy="132" r="1.5"/>
+              </g>
+            </g>
+
+            <!-- NODE 3: 3x Soil Moisture Sensors -->
+            <g class="schematic-node" data-node="soil" onclick="selectNode('soil')">
+              <rect class="node-frame" x="24" y="242" width="226" height="96" rx="10" fill="#111921" stroke="#10b981" stroke-width="2"/>
+              <text x="38" y="265" fill="#34d399" font-size="12" font-weight="bold">3&times; SOIL MOISTURE</text>
+              <text x="38" y="284" fill="#e2e8f0" font-size="10.5">Capacitive SEN0123 v1.2</text>
+              <text x="38" y="301" fill="#94a3b8" font-size="10">Z1: GPIO 34 | Z2: GPIO 35</text>
+              <text x="38" y="317" fill="#94a3b8" font-size="10">Z3: GPIO 39 (Pwr: Breadboard)</text>
+            </g>
+
+            <!-- NODE 4: Raindrop & LDR Sensors -->
+            <g class="schematic-node" data-node="env" onclick="selectNode('env')">
+              <rect class="node-frame" x="24" y="392" width="226" height="96" rx="10" fill="#111921" stroke="#10b981" stroke-width="2"/>
+              <text x="38" y="415" fill="#34d399" font-size="12" font-weight="bold">RAINDROP &amp; LDR</text>
+              <text x="38" y="434" fill="#e2e8f0" font-size="10.5">Rain Plate AO &rarr; GPIO 32</text>
+              <text x="38" y="451" fill="#e2e8f0" font-size="10.5">LDR Module AO &rarr; GPIO 33</text>
+              <text x="38" y="468" fill="#94a3b8" font-size="10">Power: Breadboard VCC/GND</text>
+            </g>
+
+            <!-- NODE 5: 3x DHT11 Climate Array -->
+            <g class="schematic-node" data-node="dht" onclick="selectNode('dht')">
+              <rect class="node-frame" x="24" y="534" width="226" height="96" rx="10" fill="#111921" stroke="#38bdf8" stroke-width="2"/>
+              <text x="38" y="557" fill="#7dd3fc" font-size="12" font-weight="bold">3&times; DHT11 CLIMATE</text>
+              <text x="38" y="576" fill="#e2e8f0" font-size="10.5">Temp &amp; Relative Humidity</text>
+              <text x="38" y="593" fill="#94a3b8" font-size="10">Z1: GPIO 25 | Z2: GPIO 26</text>
+              <text x="38" y="609" fill="#94a3b8" font-size="10">Z3: GPIO 27 (Pwr: Breadboard)</text>
+            </g>
+
+            <!-- NODE 6: ESP32 Central Controller -->
+            <g class="schematic-node active-node" data-node="esp32" onclick="selectNode('esp32')">
+              <rect class="node-frame" x="455" y="180" width="220" height="335" rx="14" fill="#111921" stroke="#10b981" stroke-width="3"/>
+              <rect x="455" y="180" width="220" height="40" rx="12" fill="#10b981"/>
+              <text x="488" y="205" fill="#0b1116" font-size="13.5" font-weight="bold">ESP32 CONTROLLER</text>
+
+              <text x="472" y="242" fill="#ffffff" font-size="11" font-weight="bold">ESP32-WROOM-32 HUB</text>
+              <text x="472" y="259" fill="#94a3b8" font-size="10">ADC1 Wi-Fi-Safe Channels</text>
+
+              <line x1="470" y1="274" x2="660" y2="274" stroke="#223140" stroke-width="1"/>
+              <text x="472" y="296" fill="#34d399" font-size="10">&bull; GPIO 34, 35, 39: Soil Z1-Z3</text>
+              <text x="472" y="316" fill="#34d399" font-size="10">&bull; GPIO 32: Raindrop (&ge;30%)</text>
+              <text x="472" y="336" fill="#34d399" font-size="10">&bull; GPIO 33: LDR (&le;25% Dark)</text>
+              <text x="472" y="356" fill="#34d399" font-size="10">&bull; GPIO 36: Batt VSense</text>
+              <text x="472" y="376" fill="#7dd3fc" font-size="10">&bull; GPIO 25, 26, 27: DHT11</text>
+              <text x="472" y="396" fill="#7dd3fc" font-size="10">&bull; GPIO 21/22: I2C LCD</text>
+              <text x="472" y="416" fill="#fbbf24" font-size="10">&bull; GPIO 14: Pump Relay IN</text>
+
+              <rect x="472" y="440" width="186" height="54" rx="8" fill="#18232e" stroke="#223140" stroke-width="1"/>
+              <text x="484" y="460" fill="#10b981" font-size="10" font-weight="bold">BURST SCHEDULER</text>
+              <text x="484" y="476" fill="#cbd5e1" font-size="9.5">8s Pump ON | 45s Cooldown</text>
+            </g>
+
+            <!-- NODE 7: Single 16x2 I2C LCD Display -->
+            <g class="schematic-node" data-node="lcd" onclick="selectNode('lcd')">
+              <rect class="node-frame" x="845" y="188" width="260" height="106" rx="10" fill="#111921" stroke="#38bdf8" stroke-width="2"/>
+              <text x="860" y="212" fill="#7dd3fc" font-size="12" font-weight="bold">SINGLE 16&times;2 I2C LCD</text>
+              <text x="860" y="232" fill="#e2e8f0" font-size="10.5">PCF8574 Address: 0x27</text>
+              <text x="860" y="249" fill="#94a3b8" font-size="10">SDA: GPIO 21 | SCL: GPIO 22</text>
+              <text x="860" y="266" fill="#94a3b8" font-size="10">VCC/GND from Breadboard</text>
+              <text x="860" y="282" fill="#34d399" font-size="9.5">Cycles all telemetry every 3.5s</text>
+            </g>
+
+            <!-- NODE 8: 1-Channel 5V Optocoupler Relay Module -->
+            <g class="schematic-node" data-node="relay" onclick="selectNode('relay')">
+              <rect class="node-frame" x="845" y="362" width="260" height="94" rx="10" fill="#111921" stroke="#f59e0b" stroke-width="2"/>
+              <text x="860" y="384" fill="#fbbf24" font-size="12" font-weight="bold">5V RELAY MODULE</text>
+              <text x="860" y="402" fill="#e2e8f0" font-size="10">SRD-05VDC-SL-C (Optocoupler)</text>
+              <text x="860" y="418" fill="#7dd3fc" font-size="9.5">IN: GPIO 14 (Active-LOW)</text>
+              <text x="860" y="434" fill="#94a3b8" font-size="9.5">Coil VCC/GND: Breadboard Bus</text>
+              <text x="860" y="449" fill="#fbbf24" font-size="9.5">Contacts: COM &harr; NO (Isolated)</text>
+            </g>
+
+            <!-- NODE 9: R385 Submersible Water Pump -->
+            <g class="schematic-node" data-node="pump" onclick="selectNode('pump')">
+              <rect class="node-frame" x="965" y="486" width="140" height="60" rx="10" fill="#111921" stroke="#f59e0b" stroke-width="2"/>
+              <text x="977" y="508" fill="#fbbf24" font-size="11.5" font-weight="bold">R385 PUMP</text>
+              <text x="977" y="524" fill="#e2e8f0" font-size="9.5">Submersible DC</text>
+              <text x="977" y="538" fill="#94a3b8" font-size="9">Relay NO &rarr; (-)</text>
+            </g>
+
+            <!-- NODE 10: Dedicated External Pump Battery -->
+            <g class="schematic-node" data-node="extbatt" onclick="selectNode('extbatt')">
+              <rect class="node-frame" x="845" y="562" width="260" height="82" rx="10" fill="#1c1917" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="860" y="585" fill="#fbbf24" font-size="12" font-weight="bold">EXTERNAL PUMP BATTERY</text>
+              <text x="860" y="603" fill="#e2e8f0" font-size="10">Dedicated Isolated Power Source</text>
+              <text x="860" y="619" fill="#cbd5e1" font-size="9.5">(+) &rarr; Relay COM | (-) &rarr; Pump (-)</text>
+              <text x="860" y="634" fill="#fbbf24" font-size="9">Zero electrical coupling to ESP32 rail</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Interactive Inspector Panel (Updates when any schematic block is clicked) -->
+      <div id="inspectorPanel" class="mt-5 bg-obsidian-950 border border-emerald-500/40 rounded-2xl p-5 sm:p-6 shadow-lg print-surface">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <span id="inspectorBadge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 text-xs font-mono font-semibold">CENTRAL HUB</span>
+            <h3 id="inspectorTitle" class="text-lg font-bold text-white">ESP32 Microcontroller</h3>
+          </div>
+          <span class="text-xs font-mono text-slate-400">Click any block above to switch details</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 text-sm">
+          <div>
+            <div class="text-xs font-mono uppercase text-slate-400 mb-1">Role &amp; Function</div>
+            <p id="inspectorRole" class="text-slate-200 leading-relaxed">
+              Executes the 2.5s sensor polling loop, averages 12-bit ADC1 readings across all 3 soil zones, checks local rain/light interlocks, drives the single I2C LCD, and schedules 8s pump bursts.
+            </p>
+          </div>
+          <div>
+            <div class="text-xs font-mono uppercase text-slate-400 mb-1">Pin &amp; Wire Connections</div>
+            <p id="inspectorPins" class="font-mono text-xs text-cyan-300 leading-relaxed">
+              Soil: GPIO 34, 35, 39 | DHT11: GPIO 25, 26, 27 | Rain: GPIO 32 | LDR: GPIO 33 | VSense: GPIO 36 | I2C: SDA 21, SCL 22 | Relay: GPIO 14
+            </p>
+          </div>
+          <div>
+            <div class="text-xs font-mono uppercase text-slate-400 mb-1">Power &amp; Isolation Notes</div>
+            <p id="inspectorPower" class="text-slate-300 leading-relaxed">
+              Powered by the regulated 5V boost rail (18650 + TP4056 + MT3608). Electrically isolated from the R385 pump's external battery via the relay's optocoupler and mechanical NO/COM contacts.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- 5. HARDWARE PINOUT & CALIBRATION TABLE (#pinout)                       -->
+  <!-- ====================================================================== -->
+  <section id="pinout" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">03 // Firmware Configuration (config.h)</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Hardware Pinout &amp; Calibration Matrix</h2>
+      </div>
+      <p class="text-sm text-slate-400 max-w-xl">
+        Verified ESP32 GPIO assignments, power rail sources, and firmware calibration constants extracted directly from <code class="text-emerald-400 font-mono">config.h</code>.
+      </p>
+    </div>
+
+    <div class="bg-obsidian-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl print-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-obsidian-950 border-b border-slate-800 text-xs font-mono uppercase text-slate-400">
+              <th class="py-3.5 px-5">Component</th>
+              <th class="py-3.5 px-5">ESP32 Pin(s)</th>
+              <th class="py-3.5 px-5">Power Source</th>
+              <th class="py-3.5 px-5">Calibration / Logic Thresholds</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 text-slate-200">
+            <tr class="hover:bg-obsidian-800/50 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-white">Soil Moisture Sensors (Zones 1–3)</td>
+              <td class="py-3.5 px-5 font-mono text-emerald-400">GPIO 34, 35, 39 (ADC1)</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-red-500/10 text-red-300 border border-red-500/20 text-xs font-mono">Breadboard Rail</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-slate-300">SOIL_ADC_DRY = 3150 | SOIL_ADC_WET = 1320 | Dry Trigger &lt; 35%</td>
+            </tr>
+            <tr class="hover:bg-obsidian-800/50 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-white">DHT11 Temp &amp; Humidity (Zones 1–3)</td>
+              <td class="py-3.5 px-5 font-mono text-cyan-400">GPIO 25, 26, 27</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-red-500/10 text-red-300 border border-red-500/20 text-xs font-mono">Breadboard Rail</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-slate-300">DHT_TYPE = DHT11 | SENSOR_POLL_INTERVAL_MS = 2500</td>
+            </tr>
+            <tr class="hover:bg-obsidian-800/50 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-white">Raindrop Sensor Module (AO)</td>
+              <td class="py-3.5 px-5 font-mono text-emerald-400">GPIO 32 (ADC1_CH4)</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-red-500/10 text-red-300 border border-red-500/20 text-xs font-mono">Breadboard Rail</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-slate-300">RAIN_ADC_DRY = 4095 | WET = 1200 | RAIN_DETECT_PCT = 30%</td>
+            </tr>
+            <tr class="hover:bg-obsidian-800/50 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-white">LDR Light Sensor Module (AO)</td>
+              <td class="py-3.5 px-5 font-mono text-emerald-400">GPIO 33 (ADC1_CH5)</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-red-500/10 text-red-300 border border-red-500/20 text-xs font-mono">Breadboard Rail</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-slate-300">LDR_ADC_DARK = 3800 | BRIGHT = 400 | DARK_THRESHOLD &le; 25%</td>
+            </tr>
+            <tr class="hover:bg-obsidian-800/50 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-white">Battery Voltage Divider (VSense)</td>
+              <td class="py-3.5 px-5 font-mono text-emerald-400">GPIO 36 (VP / ADC1_CH0)</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-slate-700/60 text-slate-300 text-xs font-mono">100k&Omega; / 47k&Omega; Tap</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-slate-300">BATT_DIVIDER_RATIO = 3.1277 | BATT_LOW_CUTOFF_V = 6.70V</td>
+            </tr>
+            <tr class="hover:bg-obsidian-800/50 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-white">Single 16&times;2 I2C LCD Display</td>
+              <td class="py-3.5 px-5 font-mono text-cyan-400">SDA: GPIO 21 | SCL: GPIO 22</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-red-500/10 text-red-300 border border-red-500/20 text-xs font-mono">Breadboard Rail</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-slate-300">LCD1_I2C_ADDR = 0x27 | 16&times;2 | LCD_PAGE_INTERVAL_MS = 3500</td>
+            </tr>
+            <tr class="hover:bg-obsidian-800/50 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-white">1-Ch 5V Relay (SRD-05VDC-SL-C)</td>
+              <td class="py-3.5 px-5 font-mono text-amber-400">GPIO 14 (Active-LOW)</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-red-500/10 text-red-300 border border-red-500/20 text-xs font-mono">Breadboard Coil</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-slate-300">DEFAULT_PUMP_BURST_MS = 8000 | PUMP_COOLDOWN_MS = 45000</td>
+            </tr>
+            <tr class="hover:bg-obsidian-800/50 transition-colors bg-amber-500/5">
+              <td class="py-3.5 px-5 font-semibold text-amber-300">R385 Submersible Water Pump</td>
+              <td class="py-3.5 px-5 font-mono text-amber-300">Relay NO / COM Loop</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-mono">External Battery</span></td>
+              <td class="py-3.5 px-5 font-mono text-xs text-amber-200">Fully isolated from ESP32 logic rail; runs 8s bursts when soil &lt; 35%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- 6. FUTURE ASPECTS & PHASE 2 ROADMAP SECTION (#future)                  -->
+  <!--    (Dashboard, Motors/Servos, AI Vision/Regulator, Weather Forecast)   -->
+  <!-- ====================================================================== -->
+  <section id="future" class="py-16 bg-obsidian-900/60 border-y border-amber-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-amber-400">04 // Phase 2 Expansion Roadmap</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Future Aspects &amp; Planned Upgrades</h2>
+        </div>
+        <p class="text-sm text-slate-400 max-w-xl">
+          The following cloud, robotics, and machine-learning capabilities are intentionally excluded from the current v1.0 hardware build and reserved for Phase 2 scaling.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Future Card 1: Remote Web Telemetry Dashboard -->
+        <div class="bg-obsidian-950 border border-slate-800 hover:border-amber-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">PHASE 2 // SOFTWARE</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Remote Web Telemetry Dashboard</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Deployment of a real-time Flask or WebSocket web server exposing live JSON telemetry via <code class="text-amber-300 font-mono">/api/status</code>. Will provide historical soil moisture and temperature trend charts, automated pump run logs, and remote smartphone monitoring from anywhere.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-800/80 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">Flask / WebSockets</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">/api/status JSON</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">Mobile Alerts</span>
+          </div>
+        </div>
+
+        <!-- Future Card 2: Automated Farm Machines (L298N Motors & SG90 Servos) -->
+        <div class="bg-obsidian-950 border border-slate-800 hover:border-amber-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">PHASE 2 // ROBOTICS</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Automated Farm Machines (L298N Motors &amp; SG90 Servos)</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Integration of <strong class="text-white">L298N Dual H-Bridge</strong> motor drivers (reserved GPIOs 18, 19, 23, 16, 17, 5) and <strong class="text-white">Tower Pro SG90</strong> 180&deg; micro servos (GPIO 4) to drive autonomous farm rovers, front-wheel steering mechanisms, and automated mechanical gates or seeding implements.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-800/80 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">L298N PWM Drive</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">SG90 Steering/Gates</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">Autonomous Rover</span>
+          </div>
+        </div>
+
+        <!-- Future Card 3: AI Crop Disease Vision & Smart Regulator -->
+        <div class="bg-obsidian-950 border border-slate-800 hover:border-amber-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">PHASE 2 // EDGE AI</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">AI Crop Disease Vision &amp; Smart Regulator</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Adding an optical camera module running on-device TensorFlow Lite leaf-disease classification (<code class="text-amber-300 font-mono">plant_disease.tflite</code>) paired with a <strong class="text-white">Gemini AI</strong> regulation server to evaluate crop stress and dynamically optimize per-zone watering durations.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-800/80 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">TFLite Vision</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">Gemini AI Regulator</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">Adaptive Schedules</span>
+          </div>
+        </div>
+
+        <!-- Future Card 4: Live Weather Forecast API Integration -->
+        <div class="bg-obsidian-950 border border-slate-800 hover:border-amber-500/50 transition-all rounded-2xl p-6 flex flex-col justify-between print-surface">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">PHASE 2 // CLOUD API</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Live Weather Forecast API Integration</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Connecting over Wi-Fi to the <strong class="text-white">Open-Meteo</strong> hourly forecast API to fetch localized precipitation probability. When forecasted rain exceeds the <code class="text-amber-300 font-mono">&ge;60%</code> rain lockout threshold, the controller will proactively hold scheduled irrigation to conserve water and battery.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-800/80 flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">Open-Meteo API</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">&ge;60% Precip Hold</span>
+            <span class="px-2 py-0.5 rounded bg-obsidian-900">Water Conservation</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- 7. INTERACTIVE QR CODE GENERATOR SECTION (#qr)                         -->
+  <!-- ====================================================================== -->
+  <section id="qr" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-obsidian-900/95 border border-emerald-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl print-surface">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+        <!-- Left Controls -->
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">05 // Exhibition &amp; Poster Sharing</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Project QR Code Generator</h2>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Host this single HTML file on <strong class="text-white">GitHub Pages</strong> or <strong class="text-white">Netlify Drop</strong>, paste your public <code class="text-emerald-400 font-mono">https://</code> URL below, and download a crisp high-resolution PNG to print on your project poster or hardware enclosure.
+            </p>
+          </div>
+
+          <div class="space-y-3 no-print">
+            <label for="qrUrlInput" class="block text-xs font-mono uppercase tracking-wider text-slate-400">
+              Public Webpage URL
+            </label>
+            <input
+              id="qrUrlInput"
+              type="url"
+              placeholder="https://your-username.github.io/agrocore/"
+              class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-mono text-white transition-all"
+            />
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                id="generateQrBtn"
+                type="button"
+                class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-semibold text-sm transition-all shadow-lg shadow-emerald-950/40"
+              >
+                Generate QR Code
+              </button>
+              <button
+                id="downloadQrBtn"
+                type="button"
+                class="px-5 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-white border border-slate-700 font-medium text-sm transition-all inline-flex items-center gap-2"
+              >
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                </svg>
+                Download High-Res PNG
+              </button>
+            </div>
+
+            <!-- Inline Status Message (No alert() used) -->
+            <div id="qrStatusMsg" class="hidden text-xs font-mono px-3.5 py-2 rounded-lg border"></div>
+          </div>
+        </div>
+
+        <!-- Right QR Display Box -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="bg-white p-5 rounded-2xl shadow-xl border-4 border-emerald-500/20 flex flex-col items-center">
+            <div id="qrcode" class="flex items-center justify-center"></div>
+            <div class="mt-3 text-center">
+              <div class="text-xs font-extrabold tracking-wide text-slate-900 uppercase">AgroCore Smart Irrigation</div>
+              <div id="qrCaptionUrl" class="text-[10px] font-mono text-slate-500 max-w-[210px] truncate mt-0.5">
+                https://your-username.github.io/agrocore/
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-400 font-mono">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>AgroCore v1.0 &bull; 3-Zone Soil/DHT11 &bull; Single I2C LCD (0x27) &bull; 3W Series Solar &bull; External-Battery Pump</div>
+      <div class="text-slate-500">Single-File Self-Contained Project Showcase</div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- JAVASCRIPT: MOBILE MENU, INTERACTIVE SCHEMATIC INSPECTOR & QR ENGINE   -->
+  <!-- ====================================================================== -->
+  <script>
+    // 1. Mobile Navigation Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // 2. Interactive Circuit Diagram Inspector Data
+    const SUBSYSTEMS = {
+      power: {
+        badge: 'LOGIC POWER',
+        title: 'Logic Power Rail (18650 + TP4056 + MT3608)',
+        role: 'Supplies regulated 5.0V power to the ESP32 and the central Breadboard Power Bus. Charged off-grid via 3V solar panels wired in series (3W total output) outside the main logic schematic.',
+        pins: '5V Boost Out -> ESP32 VIN & Breadboard +VCC | GND -> Star Ground | 100k/47k Divider -> GPIO 36 (VSense)',
+        power: 'Monitors pack voltage with BATT_DIVIDER_RATIO = 3.1277 and triggers a low-battery safety cutoff below 6.70V.'
+      },
+      breadboard: {
+        badge: 'POWER DISTRIBUTION',
+        title: 'Breadboard Power Distribution Bus',
+        role: 'Acts as the central power hub for the entire sensing and display tier, distributing clean regulated +VCC (Red) and common -GND (Slate/Black) rails to every sensor module, the I2C LCD, and the relay coil.',
+        pins: '+VCC Bus -> 3x Soil, 3x DHT11, Raindrop, LDR, I2C LCD, Relay VCC | -GND Bus -> Common Reference',
+        power: 'Keeps wiring modular and organized while isolating high-current pump draw completely onto the external battery.'
+      },
+      soil: {
+        badge: 'ANALOG SENSING',
+        title: '3x Capacitive Soil Moisture Sensors (SEN0123)',
+        role: 'Measures dielectric permittivity across Crop Zones 1, 2, and 3 without electrode corrosion. Firmware averages 12 ADC samples per poll to eliminate noise.',
+        pins: 'Zone 1 AO -> GPIO 34 | Zone 2 AO -> GPIO 35 | Zone 3 AO -> GPIO 39 (All Wi-Fi-safe ADC1 channels)',
+        power: 'Powered directly from the Breadboard +VCC and -GND rails. Dry=3150, Wet=1320, Irrigation trigger < 35%.'
+      },
+      env: {
+        badge: 'LOCAL INTERLOCKS',
+        title: 'Raindrop Plate & LDR Light Sensor',
+        role: 'Provides zero-internet hardware protection: halts watering immediately if physical rain hits the plate (>=30% wetness) and tracks ambient daylight vs night (<=25% light).',
+        pins: 'Raindrop AO -> GPIO 32 (ADC1_CH4) | LDR AO -> GPIO 33 (ADC1_CH5)',
+        power: 'Both modules draw low-current regulated power directly from the Breadboard +VCC and -GND rails.'
+      },
+      dht: {
+        badge: 'DIGITAL CLIMATE',
+        title: '3x DHT11 Microclimate Nodes',
+        role: 'Monitors ambient temperature (°C) and relative humidity (% RH) in each of the 3 crop zones every 2.5 seconds with frame-validity checks.',
+        pins: 'Zone 1 DATA -> GPIO 25 | Zone 2 DATA -> GPIO 26 | Zone 3 DATA -> GPIO 27',
+        power: 'All three DHT11 sensors receive regulated VCC and common GND from the central Breadboard Power Bus.'
+      },
+      esp32: {
+        badge: 'CENTRAL HUB',
+        title: 'ESP32 Microcontroller',
+        role: 'Executes the 2.5s sensor polling loop, averages 12-bit ADC1 readings across all 3 soil zones, checks local rain/light interlocks, drives the single I2C LCD, and schedules 8s pump bursts.',
+        pins: 'Soil: GPIO 34, 35, 39 | DHT11: GPIO 25, 26, 27 | Rain: GPIO 32 | LDR: GPIO 33 | VSense: GPIO 36 | I2C: 21/22 | Relay: GPIO 14',
+        power: 'Powered by the regulated 5V boost rail. Electrically isolated from the R385 pump external battery via the relay optocoupler.'
+      },
+      lcd: {
+        badge: 'LOCAL DISPLAY',
+        title: 'Single 16x2 I2C LCD Display (0x27)',
+        role: 'Provides standalone field visibility without requiring Wi-Fi or a smartphone. Automatically rotates through Zone 1–3 moisture, climate, rain/light, and battery voltage pages every 3.5 seconds.',
+        pins: 'SDA -> GPIO 21 | SCL -> GPIO 22 | I2C Address: 0x27 (PCF8574 Backpack)',
+        power: 'Powered via 5V VCC and GND taps from the Breadboard Power Distribution Bus.'
+      },
+      relay: {
+        badge: 'ISOLATED SWITCH',
+        title: '1-Channel 5V Optocoupler Relay (SRD-05VDC-SL-C)',
+        role: 'Bridges low-voltage ESP32 logic to the high-current water pump circuit. Active-LOW logic closes COM to NO for controlled 8-second bursts followed by a 45-second soil soak cooldown.',
+        pins: 'IN -> GPIO 14 (Active-LOW) | Coil VCC/GND -> Breadboard Rail | COM -> External Batt (+) | NO -> Pump (+)',
+        power: 'Optocoupler input and mechanical contact gap guarantee full isolation between the ESP32 and external pump battery.'
+      },
+      pump: {
+        badge: 'WATER ACTUATOR',
+        title: 'R385 Submersible Water Pump',
+        role: 'Delivers timed irrigation bursts to dry crop zones when soil moisture drops below 35% and no local rain is detected.',
+        pins: 'Pump (+) -> Relay NO Terminal | Pump (-) -> External Pump Battery (-)',
+        power: 'Powered exclusively by the dedicated External Pump Battery so motor startup surges never brown out the ESP32.'
+      },
+      extbatt: {
+        badge: 'ISOLATED POWER',
+        title: 'Dedicated External Pump Battery',
+        role: 'Provides an independent high-current power reservoir exclusively for the R385 submersible water pump, preventing voltage sag on the logic and sensor rails.',
+        pins: 'Battery (+) -> Relay COM | Battery (-) -> R385 Pump (-)',
+        power: 'Maintains complete electrical separation from the Breadboard VCC/GND rail and ESP32 controller.'
+      }
+    };
+
+    function selectNode(key) {
+      const data = SUBSYSTEMS[key];
+      if (!data) return;
+
+      // Update active outline on SVG nodes
+      document.querySelectorAll('.schematic-node').forEach((el) => {
+        el.classList.toggle('active-node', el.dataset.node === key);
+      });
+
+      // Update Inspector Panel text
+      document.getElementById('inspectorBadge').textContent = data.badge;
+      document.getElementById('inspectorTitle').textContent = data.title;
+      document.getElementById('inspectorRole').textContent = data.role;
+      document.getElementById('inspectorPins').textContent = data.pins;
+      document.getElementById('inspectorPower').textContent = data.power;
+    }
+
+    // 3. Interactive QR Code Generator & High-Res PNG Downloader
+    const qrUrlInput = document.getElementById('qrUrlInput');
+    const qrContainer = document.getElementById('qrcode');
+    const qrCaptionUrl = document.getElementById('qrCaptionUrl');
+    const qrStatusMsg = document.getElementById('qrStatusMsg');
+    const generateQrBtn = document.getElementById('generateQrBtn');
+    const downloadQrBtn = document.getElementById('downloadQrBtn');
+
+    function showQrStatus(message, isError = false) {
+      qrStatusMsg.textContent = message;
+      qrStatusMsg.className = isError
+        ? 'text-xs font-mono px-3.5 py-2 rounded-lg border bg-red-500/10 border-red-500/30 text-red-300'
+        : 'text-xs font-mono px-3.5 py-2 rounded-lg border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+      qrStatusMsg.classList.remove('hidden');
+    }
+
+    function renderQRCode(urlText) {
+      const cleanUrl = (urlText || '').trim();
+      if (!cleanUrl) {
+        showQrStatus('Please enter a valid https:// URL before generating the QR code.', true);
+        return;
+      }
+
+      try {
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, {
+          text: cleanUrl,
+          width: 210,
+          height: 210,
+          colorDark: '#0b1116',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+        qrCaptionUrl.textContent = cleanUrl;
+        showQrStatus('QR code updated successfully and ready to scan or download.');
+      } catch (err) {
+        showQrStatus('Error generating QR code: ' + err.message, true);
+      }
+    }
+
+    // Export a crisp, high-resolution poster-ready PNG with quiet zone & title
+    function downloadHighResQR() {
+      try {
+        const sourceCanvas = qrContainer.querySelector('canvas');
+        const sourceImg = qrContainer.querySelector('img');
+        const exportCanvas = document.createElement('canvas');
+        const size = 900;
+        const padding = 90;
+        const footerHeight = 110;
+        exportCanvas.width = size;
+        exportCanvas.height = size + footerHeight;
+
+        const ctx = exportCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+        const qrDrawSize = size - padding * 2;
+        if (sourceCanvas) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(sourceCanvas, padding, padding, qrDrawSize, qrDrawSize);
+        } else if (sourceImg && sourceImg.complete) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(sourceImg, padding, padding, qrDrawSize, qrDrawSize);
+        } else {
+          showQrStatus('Generate a QR code first before downloading.', true);
+          return;
+        }
+
+        // Add crisp poster label underneath
+        ctx.fillStyle = '#0b1116';
+        ctx.font = 'bold 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('AGROCORE SMART IRRIGATION', size / 2, size + 24);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '20px monospace';
+        const displayUrl = (qrUrlInput.value || '').trim();
+        const trimmedLabel = displayUrl.length > 52 ? displayUrl.slice(0, 49) + '...' : displayUrl;
+        ctx.fillText(trimmedLabel, size / 2, size + 64);
+
+        const link = document.createElement('a');
+        link.download = 'AgroCore-Project-QR.png';
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+        showQrStatus('Downloaded high-resolution AgroCore-Project-QR.png (900×1010px).');
+      } catch (err) {
+        showQrStatus('Could not export PNG: ' + err.message, true);
+      }
+    }
+
+    generateQrBtn.addEventListener('click', () => renderQRCode(qrUrlInput.value));
+    qrUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        renderQRCode(qrUrlInput.value);
+      }
+    });
+    downloadQrBtn.addEventListener('click', downloadHighResQR);
+
+    // Initialize QR code on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const currentHref = window.location.href;
+      const isPublicHttp = /^https?:\/\//i.test(currentHref) && !/localhost|127\.0\.0\.1|about:|blob:|file:/i.test(currentHref);
+      const initialUrl = isPublicHttp ? currentHref : 'https://your-username.github.io/agrocore/';
+      qrUrlInput.value = initialUrl;
+      renderQRCode(initialUrl);
+      qrStatusMsg.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
